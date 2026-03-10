@@ -239,13 +239,9 @@ export const AskUserQuestionView = React.memo<ToolViewProps>(({ tool, sessionId,
     const [isSubmitted, setIsSubmitted] = React.useState(false);
     const [activeTab, setActiveTab] = React.useState(0);
 
-    // Parse input
+    // Parse input — normalize before any hooks to avoid Rules of Hooks violation
     const input = tool.input as AskUserQuestionInput | undefined;
-    const questions = input?.questions;
-
-    if (!questions || !Array.isArray(questions) || questions.length === 0) {
-        return null;
-    }
+    const questions = input?.questions && Array.isArray(input.questions) ? input.questions : [];
 
     const isRunning = tool.state === 'running';
     const canApprovePermissions = interaction?.canApprovePermissions ?? true;
@@ -377,6 +373,11 @@ export const AskUserQuestionView = React.memo<ToolViewProps>(({ tool, sessionId,
             setIsSubmitting(false);
         }
     }, [sessionId, questions, selections, freeformAnswers, allQuestionsAnswered, isSubmitting, tool.permission?.id]);
+
+    // Early return after all hooks
+    if (questions.length === 0) {
+        return null;
+    }
 
     // Show submitted state
     if (isSubmitted || tool.state === 'completed') {
