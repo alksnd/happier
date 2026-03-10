@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { View, TouchableOpacity, ActivityIndicator, TextInput } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator, TextInput, ScrollView } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { ToolViewProps } from '../core/_registry';
 import { ToolSectionView } from '../../shell/presentation/ToolSectionView';
@@ -515,31 +515,33 @@ export const AskUserQuestionView = React.memo<ToolViewProps>(({ tool, sessionId,
 
                 {showTabs ? (
                     <>
-                        <View style={styles.tabBar}>
-                            {questions.map((q, qIndex) => {
-                                const isActive = qIndex === clampedActiveTab;
-                                const answered = isQuestionAnswered(qIndex);
-                                return (
-                                    <TouchableOpacity
-                                        key={qIndex}
-                                        style={[styles.tab, isActive && styles.tabActive]}
-                                        onPress={() => setActiveTab(qIndex)}
-                                        activeOpacity={0.7}
-                                    >
-                                        <Text style={[styles.tabText, isActive && styles.tabTextActive]}>
-                                            {q.header}
-                                        </Text>
-                                        {answered && (
-                                            <Ionicons
-                                                name="checkmark-circle"
-                                                size={14}
-                                                color={isActive ? theme.colors.button.primary.background : theme.colors.textSecondary}
-                                            />
-                                        )}
-                                    </TouchableOpacity>
-                                );
-                            })}
-                        </View>
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                            <View style={styles.tabBar}>
+                                {questions.map((q, qIndex) => {
+                                    const isActive = qIndex === clampedActiveTab;
+                                    const answered = isQuestionAnswered(qIndex);
+                                    return (
+                                        <TouchableOpacity
+                                            key={qIndex}
+                                            style={[styles.tab, isActive && styles.tabActive]}
+                                            onPress={() => setActiveTab(qIndex)}
+                                            activeOpacity={0.7}
+                                        >
+                                            <Text style={[styles.tabText, isActive && styles.tabTextActive]}>
+                                                {q.header}
+                                            </Text>
+                                            {answered && (
+                                                <Ionicons
+                                                    name="checkmark-circle"
+                                                    size={14}
+                                                    color={isActive ? theme.colors.button.primary.background : theme.colors.textSecondary}
+                                                />
+                                            )}
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
+                        </ScrollView>
                         {renderQuestionContent(questions[clampedActiveTab]!, clampedActiveTab)}
                     </>
                 ) : (
