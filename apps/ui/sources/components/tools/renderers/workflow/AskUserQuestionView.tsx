@@ -255,6 +255,14 @@ export const AskUserQuestionView = React.memo<ToolViewProps>(({ tool, sessionId,
 
     const showTabs = questions.length > 1;
 
+    // Clamp activeTab to valid range when questions array shrinks
+    const clampedActiveTab = Math.min(activeTab, Math.max(questions.length - 1, 0));
+    React.useEffect(() => {
+        if (clampedActiveTab !== activeTab) {
+            setActiveTab(clampedActiveTab);
+        }
+    }, [clampedActiveTab, activeTab]);
+
     // Check if all questions have at least one selection
     const allQuestionsAnswered = questions.every((_, qIndex) => {
         const q = questions[qIndex];
@@ -509,7 +517,7 @@ export const AskUserQuestionView = React.memo<ToolViewProps>(({ tool, sessionId,
                     <>
                         <View style={styles.tabBar}>
                             {questions.map((q, qIndex) => {
-                                const isActive = qIndex === activeTab;
+                                const isActive = qIndex === clampedActiveTab;
                                 const answered = isQuestionAnswered(qIndex);
                                 return (
                                     <TouchableOpacity
@@ -532,7 +540,7 @@ export const AskUserQuestionView = React.memo<ToolViewProps>(({ tool, sessionId,
                                 );
                             })}
                         </View>
-                        {renderQuestionContent(questions[activeTab]!, activeTab)}
+                        {renderQuestionContent(questions[clampedActiveTab]!, clampedActiveTab)}
                     </>
                 ) : (
                     renderQuestionContent(questions[0]!, 0)
